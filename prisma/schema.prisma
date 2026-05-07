@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String             @id @default(cuid())
+  email             String             @unique
+  name              String?
+  pushSubscriptions PushSubscription[]
+  dailyGoals        DailyGoal[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+model Dhikr {
+  id          Int    @id @default(autoincrement())
+  category    String
+  count       Int
+  description String
+  reference   String
+  content     String
+
+  @@index([category])
+}
+
+model PushSubscription {
+  id              String   @id @default(cuid())
+  endpoint        String   @unique
+  p256dh          String
+  auth            String
+  lat             Float
+  lng             Float
+  method          Int      @default(5)
+  madhab          Int      @default(0)
+  adhanEnabled    Boolean  @default(true)
+  reminderEnabled Boolean  @default(false)
+  reminderMinutes Int      @default(10)
+  salawatEnabled  Boolean  @default(false)
+  salawatInterval Int      @default(5)
+  lastSalawatSent String   @default("")
+  
+  // New failure tracking fields
+  failureCount    Int      @default(0)
+  lastAttempt     DateTime @default(now())
+  
+  user            User?    @relation(fields: [userId], references: [id])
+  userId          String?
+  
+  createdAt       DateTime @default(now())
+
+  @@index([endpoint])
+  @@index([userId])
+}
+
+model DailyGoal {
+  id            String   @id @default(cuid())
+  date          String   @unique
+  quranPages    Int      @default(0)
+  adhkarMorning Boolean  @default(false)
+  adhkarEvening Boolean  @default(false)
+  adhkarSleep   Boolean  @default(false)
+  salawatCount  Int      @default(0)
+  qiyamAlLayl   Boolean  @default(false)
+  duhaPrayer    Boolean  @default(false)
+  fasting       Boolean  @default(false)
+  charity       Boolean  @default(false)
+  notes         String   @default("")
+  
+  user          User?    @relation(fields: [userId], references: [id])
+  userId        String?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
